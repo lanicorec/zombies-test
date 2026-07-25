@@ -1,0 +1,73 @@
+[gd_scene load_steps=2 format=3 uid="uid://main_level"
+
+[ext_resource type="Script" path="res://scripts/levels/main_level.gd" id="1_main_level_script"]
+
+[node name="MainLevel" type="Node3D"
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+[node name="World" type="Node3D"
+parent = "."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+[node name="Lighting" type="Node3D"
+parent = ".."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+[node name="DirectionalLight" type="DirectionalLight3D"
+parent = "."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+position = Vector3(0, 100, 0)
+rotation_degrees = Vector3(45, 0, 0)
+irradiance_energy = 1.0
+
+[node name="AmbientLight" type="AmbientLight3D"
+parent = ".."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+energy = 0.5
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Camera" type="Camera3D"
+parent = ".."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+position = Vector3(0, 5, 10)
+rotation_degrees = Vector3(-15, 0, 0)
+
+[node name="Player" type="CharacterBody3D"
+parent = ".."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+position = Vector3(0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D"
+parent = "."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+[node name="CapsuleShape3D" parent="." id="1_capsule_shape"]
+radius = 0.5
+height = 1.8
+
+shape = SubResource( 1_capsule_shape )
+
+[node name="MeshInstance3D" type="MeshInstance3D"
+parent = ".."
+metadata/_edit_lock_ = true
+metadata/_edit_use_anchors_ = false
+
+mesh = ExtResource( 2 )
+
+[node name="MainLevel" type="Node"
+parent = ".."
+script = ExtResource( 1 )
+
+]
