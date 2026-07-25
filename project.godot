@@ -11,18 +11,39 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+# Core Managers
 GameManager="*res://scripts/managers/game_manager.gd"
 ECS="*res://scripts/ecs/ecs_manager.gd"
 RoundManager="*res://scripts/managers/round_manager.gd"
 CityGenerator="*res://scripts/world/city_generator.gd"
+AudioManager="*res://scripts/systems/audio/audio_manager.gd"
+SaveManager="*res://scripts/utils/save/save_manager.gd"
+NetworkManager="*res://scripts/managers/network_manager.gd"
+AchievementManager="*res://scripts/ui/achievements/achievement_manager.gd"
+LeaderboardManager="*res://scripts/ui/leaderboards/leaderboard_manager.gd"
+MapManager="*res://scripts/world/map_manager.gd"
+CutsceneManager="*res://scripts/world/cutscenes/cutscene_manager.gd"
+GraphicsSystem="*res://scripts/systems/graphics_system.gd"
+PowerupSystem="*res://scripts/systems/powerup_system.gd"
+EnemyFactory="*res://scripts/entities/enemy_factory.gd"
+
+# Systems
+HealthSystem="*res://scripts/ecs/systems/health_system.gd"
 AnimationSystem="*res://scripts/systems/animation_system.gd"
-CombatSystem="*res://scripts/systems/combat_system.gd"
+CombatSystem="*res://scripts/ecs/systems/combat_system.gd"
+AISystem="*res://scripts/ecs/systems/ai_system.gd"
+TransformSystem="*res://scripts/ecs/systems/transform_system.gd"
+MovementSystem="*res://scripts/ecs/systems/movement_system.gd"
+CollisionSystem="*res://scripts/ecs/systems/collision_system.gd"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+window/fullscreen=false
+window/resizable=true
+window/vsync_enabled=true
 
 [input]
 
@@ -90,7 +111,49 @@ crouch={
 "deadzone": 0.5,
 "events": []
 }
+pause={
+"deadzone": 0.5,
+"events": []
+}
 
 [rendering]
 
 renderer/rendering_method="forward_plus"
+renderer/transparency_pass_strategy="per_pixel"
+
+[rendering/quality]
+
+shading/use_physical_light_shadows=true
+shadows/directional_light_shadow_mode=2
+shadows/omni_light_shadow_mode=1
+shadows/spot_light_shadow_mode=1
+
+[rendering/occlusion]
+
+occlusion_culling/use_occlusion_culling=true
+
+[rendering/volumetric]
+
+volumetric_fog/use_volumetric_fog=true
+
+[audio]
+
+bus_count=8
+
+[audio/bus_0]
+name="Master"
+
+[audio/bus_1]
+name="Music"
+
+[audio/bus_2]
+name="SFX"
+
+[audio/bus_3]
+name="Ambient"
+
+[audio/bus_4]
+name="Voice"
+
+[audio/bus_5]
+name="UI"
