@@ -17,17 +17,19 @@ func set_ecs_manager(manager: ECSManager) -> void:
 		input_map = get_tree().root.get_node_or_null("InputMap")
 
 
-## Update all entities with Movement components
+## Update all entities with Movement components (optimized)
 func update(delta: float) -> void:
 	if ecs_manager == null:
 		return
 	
 	var entities = ecs_manager.get_entities_with_component("Movement")
 	
+	if entities.is_empty():
+		return
+	
 	for entity_id in entities:
 		var movement = ecs_manager.get_component(entity_id, "Movement")
 		var transform = ecs_manager.get_component(entity_id, "Transform")
-		var collision = ecs_manager.get_component(entity_id, "Collision")
 		
 		if movement == null or transform == null:
 			continue
@@ -35,16 +37,24 @@ func update(delta: float) -> void:
 		# Update stamina
 		movement.update_stamina(delta)
 		
+		# Cache frequently accessed values
+		var current_speed = movement.current_speed
+		var direction = movement.direction
+		var is_moving = movement.is_moving
+		
 		# Apply movement based on direction
-		if movement.is_moving:
-			var target_velocity = movement.direction * movement.current_speed
+		if is_moving:
+			var target_velocity = direction * current_speed
 			
-			# Smooth acceleration
+			# Smooth acceleration using inline lerp for performance
 			var current_vel = transform.velocity
-			current_vel.x = lerp(current_vel.x, target_velocity.x, movement.acceleration * delta)
-			current_vel.z = lerp(current_vel.z, target_velocity.z, movement.acceleration * delta)
+			var accel_factor = movement.acceleration * delta
+			
+			current_vel.x = current_vel.x + (target_velocity.x - current_vel.x) * accel_factor
+			current_vel.z = current_vel.z + (target_velocity.z - current_vel.z) * accel_factor
 			
 			# Preserve y velocity (for jumping/falling)
+			var collision = ecs_manager.get_component(entity_id, "Collision")
 			if collision != null and not collision.is_grounded:
 				current_vel.y = transform.velocity.y
 			else:
@@ -54,11 +64,10 @@ func update(delta: float) -> void:
 			
 			# Rotate towards movement direction if enabled
 			if movement.rotate_towards_movement:
-				var look_dir = Vector3(movement.direction.x, 0, movement.direction.z)
+				var look_dir = Vector3(direction.x, 0, direction.z)
 				if look_dir.length_squared() > 0.01:
-					var target_rotation = Vector3.ZERO
-					target_rotation.y = atan2(look_dir.x, look_dir.z)
-					transform.rotation.y = lerp_angle(transform.rotation.y, target_rotation.y, movement.rotation_speed * delta)
+					var target_rotation_y = atan2(look_dir.x, look_dir.z)
+					transform.rotation.y = lerp_angle(transform.rotation.y, target_rotation_y, movement.rotation_speed * delta)
 			
 			# Handle jumping
 			if movement.is_jumping:
@@ -75,10 +84,13 @@ func update(delta: float) -> void:
 		else:
 			# Decelerate when not moving
 			var current_vel = transform.velocity
-			current_vel.x = lerp(current_vel.x, 0.0, movement.deceleration * delta)
-			current_vel.z = lerp(current_vel.z, 0.0, movement.deceleration * delta)
+			var decel_factor = movement.deceleration * delta
+			
+			current_vel.x = current_vel.x * (1.0 - decel_factor)
+			current_vel.z = current_vel.z * (1.0 - decel_factor)
 			
 			# Preserve y velocity
+			var collision = ecs_manager.get_component(entity_id, "Collision")
 			if collision != null and not collision.is_grounded:
 				current_vel.y = transform.velocity.y
 			else:

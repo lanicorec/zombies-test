@@ -19,6 +19,12 @@ var next_entity_id: int = 1
 # Entity ID counter for debugging
 var entity_count: int = 0
 
+# Cached entity lists for faster queries (component name -> [entity_ids])
+var entity_cache: Dictionary = {}
+
+# Cache dirty flag
+var cache_dirty: bool = false
+
 # Signal for when entities are added/removed
 signal entity_created(entity_id: int)
 signal entity_destroyed(entity_id: int)
@@ -72,6 +78,7 @@ func create_entity() -> int:
 		"tags": []
 	}
 	
+	cache_dirty = true
 	entity_created.emit(entity_id)
 	return entity_id
 
@@ -93,6 +100,7 @@ func destroy_entity(entity_id: int) -> void:
 	
 	entities.erase(entity_id)
 	entity_count -= 1
+	cache_dirty = true
 	entity_destroyed.emit(entity_id)
 
 
@@ -117,6 +125,12 @@ func add_component(entity_id: int, component_name: String, ...args) -> bool:
 		component_instance._init(*args)
 	
 	entities[entity_id]["components"][component_name] = component_instance
+	
+	# Update cache
+	if not entity_cache.has(component_name):
+		entity_cache[component_name] = []
+	entity_cache[component_name].append(entity_id)
+	
 	component_added.emit(entity_id, component_name)
 	
 	return true
@@ -135,6 +149,11 @@ func remove_component(entity_id: int, component_name: String) -> bool:
 		component.queue_free()
 	
 	entities[entity_id]["components"].erase(component_name)
+	
+	# Update cache
+	if entity_cache.has(component_name) and entity_id in entity_cache[component_name]:
+		entity_cache[component_name].erase(entity_id)
+	
 	component_removed.emit(entity_id, component_name)
 	
 	return true
@@ -176,38 +195,86 @@ func update(delta: float) -> void:
 			system.update(delta)
 
 
-## Get all entities with a specific component
+## Get all entities with a specific component (optimized with cache)
 func get_entities_with_component(component_name: String) -> Array:
-	var result: Array = []
-	for entity_id in entities:
-		if has_component(entity_id, component_name):
-			result.append(entity_id)
-	return result
+	# Rebuild cache if dirty
+	if cache_dirty:
+		_rebuild_cache()
+	
+	# Return cached result or empty array
+	return entity_cache.get(component_name, []).duplicate()
 
 
-## Get all entities with multiple components (AND query)
+## Get all entities with multiple components (AND query - optimized)
 func get_entities_with_components(component_names: Array) -> Array:
-	var result: Array = []
-	for entity_id in entities:
-		var has_all: bool = true
-		for component_name in component_names:
-			if not has_component(entity_id, component_name):
-				has_all = false
-				break
-		if has_all:
-			result.append(entity_id)
+	if component_names.is_empty():
+		return []
+	
+	# Rebuild cache if dirty
+	if cache_dirty:
+		_rebuild_cache()
+	
+	# Get the smallest cache first for better performance
+	var smallest_component = component_names[0]
+	var smallest_size = entity_cache.get(smallest_component, []).size()
+	
+	for component_name in component_names:
+		var cache_size = entity_cache.get(component_name, []).size()
+		if cache_size < smallest_size:
+			smallest_size = cache_size
+			smallest_component = component_name
+	
+	# Start with entities that have the rarest component
+	var result: Array = entity_cache.get(smallest_component, []).duplicate()
+	
+	# Filter by other components
+	for component_name in component_names:
+		if component_name == smallest_component:
+			continue
+		
+		var cache: Array = entity_cache.get(component_name, [])
+		var filtered: Array = []
+		
+		for entity_id in result:
+			if entity_id in cache:
+				filtered.append(entity_id)
+		
+		result = filtered
+		
+		# Early exit if no entities match
+		if result.is_empty():
+			break
+	
 	return result
 
 
-## Get all entities with any of the components (OR query)
+## Rebuild entity cache from scratch
+func _rebuild_cache() -> void:
+	entity_cache.clear()
+	
+	for entity_id in entities:
+		for component_name in entities[entity_id]["components"]:
+			if not entity_cache.has(component_name):
+				entity_cache[component_name] = []
+			entity_cache[component_name].append(entity_id)
+	
+	cache_dirty = false
+
+
+## Get all entities with any of the components (OR query - optimized)
 func get_entities_with_any_component(component_names: Array) -> Array:
-	var result: Array = []
-	for entity_id in entities:
-		for component_name in component_names:
-			if has_component(entity_id, component_name):
-				result.append(entity_id)
-				break
-	return result
+	# Rebuild cache if dirty
+	if cache_dirty:
+		_rebuild_cache()
+	
+	var result: Dictionary = {}  # Use dictionary to avoid duplicates
+	
+	for component_name in component_names:
+		var cache: Array = entity_cache.get(component_name, [])
+		for entity_id in cache:
+			result[entity_id] = true
+	
+	return result.keys()
 
 
 ## Clear all entities and systems
@@ -218,6 +285,8 @@ func clear() -> void:
 	systems.clear()
 	next_entity_id = 1
 	entity_count = 0
+	entity_cache.clear()
+	cache_dirty = false
 
 
 ## Save entity state to dictionary

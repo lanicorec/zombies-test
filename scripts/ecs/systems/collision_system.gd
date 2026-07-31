@@ -19,7 +19,7 @@ func set_ecs_manager(manager: ECSManager) -> void:
 	physics_server = PhysicsServer3D
 
 
-## Update collision detection
+## Update collision detection (optimized with spatial partitioning)
 func update(delta: float) -> void:
 	if ecs_manager == null or physics_server == null:
 		return
@@ -27,7 +27,13 @@ func update(delta: float) -> void:
 	# Get all entities with Collision components
 	var collision_entities = ecs_manager.get_entities_with_component("Collision")
 	
-	# For each collision entity, check against others
+	if collision_entities.is_empty():
+		return
+	
+	# Use spatial hash grid for broad-phase collision detection
+	var spatial_grid = _build_spatial_grid(collision_entities)
+	
+	# For each collision entity, check against nearby entities only
 	for entity_id in collision_entities:
 		var collision = ecs_manager.get_component(entity_id, "Collision")
 		var transform = ecs_manager.get_component(entity_id, "Transform")
@@ -52,8 +58,11 @@ func update(delta: float) -> void:
 			transform.position
 		)
 		
-		# Check collision against all other entities
-		for other_id in collision_entities:
+		# Get nearby entities from spatial grid
+		var nearby_entities = _get_nearby_entities(transform.position, collision.radius if collision.shape_type == CollisionComponent.CollisionShapeType.SPHERE else max(collision.size.x, collision.size.z), spatial_grid)
+		
+		# Check collision against nearby entities only
+		for other_id in nearby_entities:
 			if other_id == entity_id:
 				continue
 			
@@ -99,8 +108,51 @@ func update(delta: float) -> void:
 				other_collision.add_collision(entity_id, -collision_normal)
 			
 			# Clean up shape RIDs
-			physics_server.free_rid(shape_rid)
 			physics_server.free_rid(other_shape_rid)
+		
+		# Clean up main shape RID
+		physics_server.free_rid(shape_rid)
+
+
+## Build spatial hash grid for broad-phase collision detection
+func _build_spatial_grid(entities: Array) -> Dictionary:
+	var grid: Dictionary = {}
+	var cell_size = 10.0  # Adjust based on game scale
+	
+	for entity_id in entities:
+		var transform = ecs_manager.get_component(entity_id, "Transform")
+		if transform == null:
+			continue
+		
+		# Calculate grid cell
+		var cell_x = floor(transform.position.x / cell_size)
+		var cell_z = floor(transform.position.z / cell_size)
+		var cell_key = "%d,%d" % [cell_x, cell_z]
+		
+		if not grid.has(cell_key):
+			grid[cell_key] = []
+		grid[cell_key].append(entity_id)
+	
+	return grid
+
+
+## Get nearby entities from spatial grid
+func _get_nearby_entities(position: Vector3, radius: float, grid: Dictionary) -> Array:
+	var nearby: Array = []
+	var cell_size = 10.0
+	var cell_radius = ceil(radius / cell_size)
+	
+	var center_x = floor(position.x / cell_size)
+	var center_z = floor(position.z / cell_size)
+	
+	# Check all cells within radius
+	for dx in range(-cell_radius, cell_radius + 1):
+		for dz in range(-cell_radius, cell_radius + 1):
+			var cell_key = "%d,%d" % [center_x + dx, center_z + dz]
+			if grid.has(cell_key):
+				nearby.append_array(grid[cell_key])
+	
+	return nearby
 
 
 ## Create a collision shape RID from component
