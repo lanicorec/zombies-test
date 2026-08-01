@@ -46,8 +46,6 @@ func _ready() -> void:
 	register_component("Team", TeamComponent)
 	register_component("Damage", DamageComponent)
 	register_component("NavAgent", NavAgentComponent)
-	register_component("StateMachine", StateMachineComponent)
-	register_component("GOAPAgent", GOAPAgentComponent)
 	register_component("Inventory", InventoryComponent)
 	
 	# Initialize core systems

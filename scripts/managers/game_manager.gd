@@ -80,7 +80,7 @@ func start_game(mode: GameMode = GameMode.SURVIVAL, diff: Difficulty = Difficult
 	set_state(GameState.LOADING)
 	
 	# Load level
-	yield(load_level(), "completed")
+	await load_level()
 	
 	# Start round manager
 	var round_manager = get_node_or_null("/root/RoundManager")

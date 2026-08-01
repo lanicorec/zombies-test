@@ -346,6 +346,10 @@ func apply_round_modifiers_to_zombie(zombie_id: int) -> void:
 
 ## Handle special round zombies
 func handle_special_round_zombie(zombie_id: int) -> void:
+	var ecs = get_node_or_null("/root/ECS")
+	if ecs == null:
+		return
+	
 	match current_special_round:
 		SpecialRoundType.DOG_ROUND:
 			convert_to_dog(zombie_id)

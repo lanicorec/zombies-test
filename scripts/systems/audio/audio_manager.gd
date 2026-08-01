@@ -284,7 +284,7 @@ func play_ui_sound(sound_name: String, volume: float = 1.0) -> void:
 		add_child(player)
 		player.play()
 		# Auto-queue free
-		yield(player, "finished")
+		await player.finished
 		player.queue_free()
 
 
