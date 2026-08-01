@@ -27,9 +27,8 @@ signal leaderboard_saved(category: LeaderboardCategory)
 
 func _ready() -> void:
 	# Create save directory if it doesn't exist
-	var dir = Directory.new()
-	if not dir.dir_exists(save_dir):
-		dir.make_dir_recursive(save_dir)
+	if not DirAccess.dir_exists_absolute(save_dir):
+		DirAccess.make_dir_recursive_absolute(save_dir)
 	
 	# Initialize leaderboards
 	initialize_leaderboards()
@@ -109,10 +108,12 @@ func load_leaderboard(category: LeaderboardCategory) -> void:
 	var json = file.get_as_text()
 	file.close()
 	
-	var data = JSON.parse_string(json)
+	var parse_result = JSON.parse_string(json)
 	
-	if data != null:
-		leaderboards[category]["entries"] = data.get("entries", [])
+	if parse_result != null and parse_result is Dictionary:
+		leaderboards[category]["entries"] = parse_result.get("entries", [])
+	else:
+		push_warning("Failed to parse leaderboard file for category %s" % category)
 	
 	leaderboard_loaded.emit(category)
 
