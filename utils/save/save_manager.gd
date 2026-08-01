@@ -25,9 +25,8 @@ signal auto_save_completed(success: bool)
 
 func _ready() -> void:
 	# Create save directory if it doesn't exist
-	var dir = Directory.new()
-	if not dir.dir_exists(save_dir):
-		dir.make_dir_recursive(save_dir)
+	if not DirAccess.dir_exists_absolute(save_dir):
+		DirAccess.make_dir_recursive_absolute(save_dir)
 
 
 ## Save game to slot
@@ -86,11 +85,13 @@ func load_game(slot: int = -1) -> Dictionary:
 	var json = file.get_as_text()
 	file.close()
 	
-	var data = JSON.parse_string(json)
+	var parse_result = JSON.parse_string(json)
 	
-	if data == null:
+	if parse_result == null or not (parse_result is Dictionary):
 		load_failed.emit(slot, "Invalid save file")
 		return {}
+	
+	var data: Dictionary = parse_result
 	
 	# Apply loaded data
 	apply_save_data(data)
@@ -284,8 +285,7 @@ func delete_save(slot: int = -1) -> bool:
 	var file_path = get_save_path(slot)
 	
 	if FileAccess.file_exists(file_path):
-		var dir = Directory.new()
-		return dir.remove(file_path) == OK
+		return DirAccess.remove_absolute(file_path) == OK
 	
 	return false
 
@@ -312,10 +312,10 @@ func get_save_metadata(slot: int = -1) -> Dictionary:
 	var json = file.get_as_text()
 	file.close()
 	
-	var data = JSON.parse_string(json)
+	var parse_result = JSON.parse_string(json)
 	
-	if data != null and data.has("metadata"):
-		return data["metadata"]
+	if parse_result != null and parse_result is Dictionary and parse_result.has("metadata"):
+		return parse_result["metadata"]
 	
 	return {}
 
@@ -323,13 +323,12 @@ func get_save_metadata(slot: int = -1) -> Dictionary:
 ## List all saves
 func list_saves() -> Array:
 	var saves: Array = []
-	var dir = Directory.new()
+	var dir = DirAccess.open(save_dir)
 	
-	if dir.open(save_dir) == OK:
+	if dir != null:
 		dir.list_dir_begin()
-		var file_name = ""
+		var file_name = dir.get_next()
 		while file_name != "":
-			file_name = dir.get_next()
 			if file_name.get_extension() == "json":
 				var metadata = get_save_metadata_from_file(save_dir + file_name)
 				if metadata.size() > 0:
@@ -339,7 +338,8 @@ func list_saves() -> Array:
 						"timestamp": metadata.get("timestamp", 0),
 						"version": metadata.get("version", "1.0")
 					})
-			dir.list_dir_end()
+			file_name = dir.get_next()
+		dir.list_dir_end()
 	
 	return saves
 
@@ -353,10 +353,10 @@ func get_save_metadata_from_file(file_path: String) -> Dictionary:
 	var json = file.get_as_text()
 	file.close()
 	
-	var data = JSON.parse_string(json)
+	var parse_result = JSON.parse_string(json)
 	
-	if data != null and data.has("metadata"):
-		return data["metadata"]
+	if parse_result != null and parse_result is Dictionary and parse_result.has("metadata"):
+		return parse_result["metadata"]
 	
 	return {}
 
@@ -392,4 +392,10 @@ func load_settings() -> Dictionary:
 	var json = file.get_as_text()
 	file.close()
 	
-	return JSON.parse_string(json)
+	var parse_result = JSON.parse_string(json)
+	
+	if parse_result == null or not (parse_result is Dictionary):
+		push_warning("Failed to parse settings file, returning empty dictionary")
+		return {}
+	
+	return parse_result
