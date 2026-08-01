@@ -27,7 +27,7 @@ var fade_timer: float = 0.0
 @export var music_crossfade_duration: float = 1.0
 
 # Audio groups
-@export enum AudioGroup { MASTER, MUSIC, SFX, AMBIENT, VOICE, UI }
+enum AudioGroup { MASTER, MUSIC, SFX, AMBIENT, VOICE, UI }
 
 # Signals
 signal music_started(music_name: String)
@@ -284,7 +284,7 @@ func play_ui_sound(sound_name: String, volume: float = 1.0) -> void:
 		add_child(player)
 		player.play()
 		# Auto-queue free
-		yield(player, "finished")
+		await player.finished
 		player.queue_free()
 
 

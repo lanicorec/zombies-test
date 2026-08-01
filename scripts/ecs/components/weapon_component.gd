@@ -4,7 +4,7 @@ extends ECSComponent
 ## Weapon component - Manages weapon properties and firing
 
 # Weapon type
-@export enum WeaponType { PISTOL, RIFLE, SHOTGUN, SNIPER, MELEE, GRENADE_LAUNCHER, FLAME_THROWER }
+enum WeaponType { PISTOL, RIFLE, SHOTGUN, SNIPER, MELEE, GRENADE_LAUNCHER, FLAME_THROWER }
 @export var weapon_type: WeaponType = WeaponType.PISTOL
 
 # Weapon name

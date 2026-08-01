@@ -4,7 +4,7 @@ extends ECSSystem
 ## Powerup System - Manages power-ups and upgrades in the game
 
 # Powerup types
-@export enum PowerupType {
+enum PowerupType {
 	HEALTH,
 	AMMO,
 	STAMINA,

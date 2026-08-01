@@ -13,7 +13,7 @@ extends Node
 @onready var city_generator: CityGenerator = get_node_or_null("/root/CityGenerator")
 
 # Enemy types
-@export enum EnemyType {
+enum EnemyType {
 	ZOMBIE_NORMAL,
 	ZOMBIE_RUNNER,
 	ZOMBIE_TANK,

@@ -27,8 +27,8 @@ var regeneration_timer: float = 0.0
 
 # Signals
 signal health_changed(new_health: float, delta: float)
-signal died(killer_id: int = -1)
-signal damaged(amount: float, damage_type: String, source_id: int = -1)
+signal died(killer_id: int)
+signal damaged(amount: float, damage_type: String, source_id: int)
 signal healed(amount: float)
 
 
