@@ -37,7 +37,7 @@ extends ECSComponent
 @export var rotation_speed: float = 10.0
 
 # Movement mode
-@export enum MovementMode { WALK, RUN, CROUCH, FLY, SWIM }
+enum MovementMode { WALK, RUN, CROUCH, FLY, SWIM }
 @export var movement_mode: MovementMode = MovementMode.WALK
 
 # Stamina for sprinting

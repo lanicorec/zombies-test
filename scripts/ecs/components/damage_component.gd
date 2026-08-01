@@ -7,7 +7,7 @@ extends ECSComponent
 @export var base_damage: float = 10.0
 
 # Damage type
-@export enum DamageType { NORMAL, PIERCING, BLUNT, FIRE, ICE, ELECTRIC, EXPLOSIVE, POISON }
+enum DamageType { NORMAL, PIERCING, BLUNT, FIRE, ICE, ELECTRIC, EXPLOSIVE, POISON }
 @export var damage_type: DamageType = DamageType.NORMAL
 
 # Damage multiplier based on type

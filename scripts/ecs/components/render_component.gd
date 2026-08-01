@@ -9,7 +9,7 @@ extends ECSComponent
 @export var material: Material = null
 
 # Render type
-@export enum RenderType { MESH_3D, SPRITE_2D, INSTANCED_MESH }
+enum RenderType { MESH_3D, SPRITE_2D, INSTANCED_MESH }
 @export var render_type: RenderType = RenderType.MESH_3D
 
 # Visibility

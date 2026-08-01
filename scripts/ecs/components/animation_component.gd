@@ -4,7 +4,7 @@ extends ECSComponent
 ## Animation component - manages Mixamo model animations
 
 # Animation states
-@export enum AnimationState {
+enum AnimationState {
 	IDLE,
 	WALK,
 	RUN,

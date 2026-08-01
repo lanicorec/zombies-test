@@ -4,8 +4,8 @@ extends Node
 ## Network Manager - Handles multiplayer networking
 
 # Network mode
-@export enum NetworkMode { NONE, CLIENT, SERVER, PEER }
-@export var network_mode: NetworkMode = NetworkMode.NONE
+enum NetworkMode { NONE, CLIENT, SERVER, PEER }
+var network_mode: NetworkMode = NetworkMode.NONE
 
 # Network settings
 @export var server_port: int = 9050

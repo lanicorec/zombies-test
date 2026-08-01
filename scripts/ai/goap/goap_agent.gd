@@ -43,7 +43,7 @@ var planning_timer: float = 0.0
 @export var flee_range: float = 5.0
 
 # AI personality
-@export enum AIBehavior { AGGRESSIVE, PASSIVE, COWARDLY, HUNTING }
+enum AIBehavior { AGGRESSIVE, PASSIVE, COWARDLY, HUNTING }
 @export var behavior: AIBehavior = AIBehavior.AGGRESSIVE
 
 # Signals

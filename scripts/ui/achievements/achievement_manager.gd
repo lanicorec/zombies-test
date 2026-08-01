@@ -13,7 +13,7 @@ var unlocked_achievements: Array = []
 var achievement_progress: Dictionary = {}
 
 # Achievement categories
-@export enum AchievementCategory { COMBAT, SURVIVAL, EXPLORATION, SKILL, COLLECTION, MISC }
+enum AchievementCategory { COMBAT, SURVIVAL, EXPLORATION, SKILL, COLLECTION, MISC }
 
 # Signals
 signal achievement_unlocked(achievement_id: String, achievement_data: Dictionary)

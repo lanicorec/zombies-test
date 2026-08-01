@@ -4,7 +4,7 @@ extends ECSComponent
 ## Collision component - handles collision detection and physics
 
 # Collision shape type
-@export enum CollisionShapeType { BOX, SPHERE, CAPSULE, MESH, AREA }
+enum CollisionShapeType { BOX, SPHERE, CAPSULE, MESH, AREA }
 @export var shape_type: CollisionShapeType = CollisionShapeType.CAPSULE
 
 # Collision shape parameters

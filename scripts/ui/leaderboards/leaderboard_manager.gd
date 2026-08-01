@@ -7,13 +7,13 @@ extends Node
 var leaderboards: Dictionary = {}
 
 # Leaderboard types
-@export enum LeaderboardType { GLOBAL, FRIENDS, LOCAL, WEEKLY, DAILY }
+enum LeaderboardType { GLOBAL, FRIENDS, LOCAL, WEEKLY, DAILY }
 
 # Leaderboard entries per board
 @export var max_entries: int = 100
 
 # Leaderboard categories
-@export enum LeaderboardCategory { SCORE, KILLS, WAVES, TIME, HEADSHOTS, ACCURACY }
+enum LeaderboardCategory { SCORE, KILLS, WAVES, TIME, HEADSHOTS, ACCURACY }
 
 # Save directory
 var save_dir: String = "user://leaderboards/"

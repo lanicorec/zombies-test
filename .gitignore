@@ -1,32 +1,52 @@
-# Godot 4+ specific ignores
-.godot/
-
+```
 # Godot-specific ignores
-*.translation
+*.import
+*.scn.import
+*.tres.import
+*.res.import
+*.gdimport
+export_presets.cfg
+.unseen
+.tmp
 
-# Imported textures and samples
-.import/
-
-# Mono-specific ignores
-.mono/
-data_*/
-mono_crash.*.json
-
-# Export templates
-*.pck
+# Build artifacts
 *.exe
-*.x86_64
-*.x86
-*.apk
-*.aab
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.obj
+*.o
 
-# IDE specific
+# Dependencies
+addons/
+.cache/
+.build/
+dist/
+build/
+
+# Editor/IDE
+.vscode/
 .idea/
 *.swp
 *.swo
-*~
-.vscode/
+*.tmp
 
-# OS specific
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# System
 .DS_Store
 Thumbs.db
+```

@@ -4,14 +4,14 @@ extends ECSComponent
 ## AI Controller Component - Manages AI behavior
 
 # AI type
-@export enum AIType { ZOMBIE, DOG, BOSS, SURVIVOR, TURRET }
+enum AIType { ZOMBIE, DOG, BOSS, SURVIVOR, TURRET }
 @export var ai_type: AIType = AIType.ZOMBIE
 
 # Target entity
 @export var target_entity_id: int = -1
 
 # Behavior
-@export enum AIBehavior { PASSIVE, AGGRESSIVE, DEFENSIVE, COWARDLY, HUNTING }
+enum AIBehavior { PASSIVE, AGGRESSIVE, DEFENSIVE, COWARDLY, HUNTING }
 @export var behavior: AIBehavior = AIBehavior.AGGRESSIVE
 
 # Perception

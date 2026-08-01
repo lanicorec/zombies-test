@@ -27,7 +27,7 @@ var fade_timer: float = 0.0
 @export var music_crossfade_duration: float = 1.0
 
 # Audio groups
-@export enum AudioGroup { MASTER, MUSIC, SFX, AMBIENT, VOICE, UI }
+enum AudioGroup { MASTER, MUSIC, SFX, AMBIENT, VOICE, UI }
 
 # Signals
 signal music_started(music_name: String)

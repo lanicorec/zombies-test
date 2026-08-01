@@ -4,16 +4,16 @@ extends Node
 ## Game Manager - Central game state and management
 
 # Game state
-@export enum GameState { MENU, LOADING, PLAYING, PAUSED, GAME_OVER, VICTORY }
-@export var current_state: GameState = GameState.MENU
+enum GameState { MENU, LOADING, PLAYING, PAUSED, GAME_OVER, VICTORY }
+var current_state: GameState = GameState.MENU
 
 # Game mode
-@export enum GameMode { SURVIVAL, CAMPAIGN, HORDE, TIME_TRIAL }
-@export var game_mode: GameMode = GameMode.SURVIVAL
+enum GameMode { SURVIVAL, CAMPAIGN, HORDE, TIME_TRIAL }
+var game_mode: GameMode = GameMode.SURVIVAL
 
 # Difficulty
-@export enum Difficulty { EASY, NORMAL, HARD, INSANE }
-@export var difficulty: Difficulty = Difficulty.NORMAL
+enum Difficulty { EASY, NORMAL, HARD, INSANE }
+var difficulty: Difficulty = Difficulty.NORMAL
 
 # Player reference
 @export var player_entity_id: int = -1

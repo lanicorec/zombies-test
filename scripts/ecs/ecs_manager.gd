@@ -120,9 +120,9 @@ func add_component(entity_id: int, component_name: String, ...args) -> bool:
 	var component_class = component_registry[component_name]
 	var component_instance = component_class.new()
 	
-	# Call component's _init if it exists
-	if component_instance.has_method("_init"):
-		component_instance._init(*args)
+	# Call component's _init if it has arguments
+	if args.size() > 0 and component_instance.has_method("_init"):
+		component_instance.callv("_init", args)
 	
 	entities[entity_id]["components"][component_name] = component_instance
 	

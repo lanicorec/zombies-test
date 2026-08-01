@@ -5,8 +5,8 @@ extends Node
 ## Handles zombie waves, special rounds, and dog rounds
 
 # Round state
-@export enum RoundState { WAITING, STARTING, RUNNING, ENDING, BOSS }
-@export var current_state: RoundState = RoundState.WAITING
+enum RoundState { WAITING, STARTING, RUNNING, ENDING, BOSS }
+var current_state: RoundState = RoundState.WAITING
 
 # Current round number
 @export var current_round: int = 0
@@ -40,8 +40,8 @@ var spawn_timer: float = 0.0
 @export var damage_multiplier: float = 1.0
 
 # Special round types
-@export enum SpecialRoundType { NONE, DOG_ROUND, BOSS_ROUND, SPECIAL_ENEMIES, HORDE, STEALTH }
-@export var current_special_round: SpecialRoundType = SpecialRoundType.NONE
+enum SpecialRoundType { NONE, DOG_ROUND, BOSS_ROUND, SPECIAL_ENEMIES, HORDE, STEALTH }
+var current_special_round: SpecialRoundType = SpecialRoundType.NONE
 
 # Signals
 signal round_started(round_number: int, special_type: SpecialRoundType)
